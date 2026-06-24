@@ -1,0 +1,60 @@
+-- 1. Average Grade by Gender
+
+SELECT
+    s.Gender,
+    AVG(e.Grade) AS avg_grade
+FROM Students s
+JOIN Enrollments e
+ON s.StudentID = e.StudentID
+GROUP BY s.Gender;
+
+
+-- 2. Pass Rate per Course
+
+SELECT
+    c.CourseName AS course,
+    SUM(CASE WHEN e.Grade >= 40 THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS pass_rate
+FROM Enrollments e
+JOIN Courses c
+ON e.CourseID = c.CourseID
+GROUP BY c.CourseName;
+
+
+-- 3. Top 3 Students Overall
+
+SELECT
+    s.Name,
+    AVG(e.Grade) AS avg_grade
+FROM Enrollments e
+JOIN Students s
+ON e.StudentID = s.StudentID
+GROUP BY s.StudentID, s.Name
+ORDER BY avg_grade DESC
+LIMIT 3;
+
+
+-- 4. Students in Multiple Courses
+
+SELECT
+    s.Name,
+    COUNT(e.CourseID) AS courses_enrolled
+FROM Enrollments e
+JOIN Students s
+ON e.StudentID = s.StudentID
+GROUP BY s.StudentID, s.Name
+HAVING COUNT(e.CourseID) > 2;
+
+--5.improvement report
+SELECT
+    s.StudentID,
+    s.Name,
+    AVG(CASE WHEN e.Semester = 'Semester 1' THEN e.Grade END) AS Sem1,
+    AVG(CASE WHEN e.Semester = 'Semester 2' THEN e.Grade END) AS Sem2
+FROM Students s
+JOIN Enrollments e
+ON s.StudentID = e.StudentID
+GROUP BY s.StudentID, s.Name
+HAVING
+AVG(CASE WHEN e.Semester = 'Semester 2' THEN e.Grade END)
+>
+AVG(CASE WHEN e.Semester = 'Semester 1' THEN e.Grade END);
